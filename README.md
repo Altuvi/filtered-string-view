@@ -1,5 +1,15 @@
 # Assignment 2 - `filtered_string_view`
 
+## 0. Changelog
+
+### 2025-06-30
+
+- Clarifying it is undefined behaviour to modify the underlying string after it has been given to a `filtered_string_view`.  
+- Fixing due date typo: Week 7 Friday 18th of July at 19:59:59.
+- Adding `std::boolalpha` to streamline expected output display for `substr()`.
+
+---
+
 [toc]
 
 ## 1. Introduction
@@ -798,10 +808,10 @@ Output: `filtered_string_view::substr(6): position out of range for filtered str
 ```cpp
 // empty substrings
 auto fsv = fsv::filtered_string_view{"notebook"};
-std::cout << fsv::substr(fsv, 8).empty() << ' ' << fsv::substr(fsv, 3, 0).empty();
+std::cout << std::boolalpha << fsv::substr(fsv, 8).empty() << ' ' << fsv::substr(fsv, 3, 0).empty();
 ```
 
-Output "true true".
+Output `true true`
 
 ---
 
@@ -1002,7 +1012,10 @@ When testing, we will put a one second time limit on each test.
 #### Underlying String
 
 Any underlying string given to a `filtered_string_view` outlives it.  
-This means that the `filtered_string_view` does not own as a resource, its underlying string.
+This means that the `filtered_string_view` does not own as a resource, its underlying string.  
+
+You can assume that any underlying string is fixed after it has been passed to a `filtered_string_view`.  
+Modifying the original string after it has been passed to a `filtered_string_view` is undefined behaviour.
 
 #### Predicate
 
@@ -1179,7 +1192,7 @@ If you want to check if you've actually not totally screwed it all up, and see i
 
 ## 7. Submission
 
-This assignment is due _Friday 11th of July, 19:59:59_ \(Friday of Week 7\).
+This assignment is due _Friday 18th of July, 19:59:59_ \(Friday of Week 7\).
 
 To submit your assignment, you must you've pushed all of your code to your gitlab master branch.  
 You can check if you've done this properly by seeing what code is on the gitlab site on your master branch.
