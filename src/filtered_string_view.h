@@ -29,13 +29,14 @@ namespace fsv {
             friend auto operator!=(const iter&, const iter&) -> bool;
 
         private:
-    	/* Implementation-specific helper functions*/
+            /* Implementation-specific helper functions*/
 
             /* Implementation-specific private members */
         };
 
     public:
-    static filter default_predicate;
+        static filter default_predicate;
+        ~filtered_string_view() = default;
 
         using iterator = void; // change this
         using const_iterator = void; // change this
@@ -43,9 +44,12 @@ namespace fsv {
         using const_reverse_iterator = void; // change this
 
     private:
-    /* Implementation-specific helper functions*/
+        /* Implementation-specific helper functions*/
 
-    /* Implementation-specific private members */
+        /* Implementation-specific private members */
+        const char* pointer_;
+        std::size_t length_;
+        filter predicate_;
     };
 } // namespace fsv
 
