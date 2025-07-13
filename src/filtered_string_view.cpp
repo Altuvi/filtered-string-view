@@ -79,4 +79,34 @@ namespace fsv {
         return *this;
     }
 
+    // 2.5.3. Subscript
+    auto filtered_string_view::operator[](size_t n) -> const char& {
+        std::size_t filtered_index = 0; // Store index of filtered string
+
+        for (std::size_t i = 0; i < length_; ++i) {
+            if (predicate_(pointer_[i])) {
+                if (filtered_index == n) {
+                    return pointer_[i];
+                }
+                ++filtered_index; // Only increment if predicate is satisfied
+            }
+        }
+
+        // Can't be reached here unless accessing an invalid index (undefined behaviour)
+        return pointer_[length_];
+    }
+
+    // 2.5.4. String Type Conversion
+    filtered_string_view::operator std::string() const {
+        auto result = std::string{}; // Initialise string
+
+        for (std::size_t i = 0; i < length_; ++i) {
+            if (predicate_(pointer_[i])) {
+                result.push_back(pointer_[i]);
+            }
+        }
+
+        return result;
+    }
+
 } // namespace fsv

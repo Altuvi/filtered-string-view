@@ -53,6 +53,10 @@ namespace fsv {
         auto operator=(const filtered_string_view& other) -> filtered_string_view&;
         // 2.5.2. Move Assignment
         auto operator=(filtered_string_view&& other) noexcept -> filtered_string_view&;
+        // 2.5.3. Subscript
+        auto operator[](size_t n) -> const char&;
+        // 2.5.4. String Type Conversion
+        explicit operator std::string() const;
 
         using iterator = void; // change this
         using const_iterator = void; // change this
