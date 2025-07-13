@@ -51,4 +51,32 @@ namespace fsv {
         other.predicate_ = filter{}; // default-constructed std::function
     }
 
+    // 2.5. Member Operators
+    // 2.5.1. Copy Assignment
+    auto filtered_string_view::operator=(const filtered_string_view& other) -> filtered_string_view& {
+        // Copy only if object is not the same as other
+        if (this != &other) {
+            pointer_ = other.pointer_;
+            length_ = other.length_;
+            predicate_ = other.predicate_;
+        }
+        return *this; // return reference
+    }
+
+    // 2.5.2. Move Assignment
+    auto filtered_string_view::operator=(filtered_string_view&& other) noexcept -> filtered_string_view& {
+        // Check if not self-assignment
+        if (this != &other) {
+            pointer_ = other.pointer_;
+            length_ = other.length_;
+            predicate_ = std::move(other.predicate_);
+
+            // moved from object should be left in the same state as a move-constructed filtered_string_view.
+            other.pointer_ = nullptr;
+            other.length_ = 0;
+            other.predicate_ = filtered_string_view::default_predicate;
+        }
+        return *this;
+    }
+
 } // namespace fsv

@@ -48,6 +48,12 @@ namespace fsv {
         /* 1 */ filtered_string_view(const filtered_string_view& other);
         /* 2 */ filtered_string_view(filtered_string_view&& other) noexcept;
 
+        // 2.5. Member Operators
+        // 2.5.1. Copy Assignment
+        auto operator=(const filtered_string_view& other) -> filtered_string_view&;
+        // 2.5.2. Move Assignment
+        auto operator=(filtered_string_view&& other) noexcept -> filtered_string_view&;
+
         using iterator = void; // change this
         using const_iterator = void; // change this
         using reverse_iterator = void; // change this
