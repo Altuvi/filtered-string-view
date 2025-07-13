@@ -35,8 +35,12 @@ namespace fsv {
         };
 
     public:
-        static filter default_predicate;
+        static filter default_predicate; // 2.3.1 only one version in every object
         ~filtered_string_view() = default;
+
+        filtered_string_view(); // 2.4.1. Default Constructor
+        filtered_string_view(const std::string& str); // 2.4.2. Implicit String Constructor
+        filtered_string_view(const std::string& str, filter predicate); // 2.4.3. String Constructor with Predicate
 
         using iterator = void; // change this
         using const_iterator = void; // change this
@@ -45,6 +49,7 @@ namespace fsv {
 
     private:
         /* Implementation-specific helper functions*/
+        filtered_string_view(const char* pointer, std::size_t length, filter predicate);
 
         /* Implementation-specific private members */
         const char* pointer_;
