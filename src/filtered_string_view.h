@@ -43,7 +43,10 @@ namespace fsv {
         filtered_string_view(const std::string& str, filter predicate); // 2.4.3. String Constructor with Predicate
         filtered_string_view(const char* str); // 2.4.4. Implicit Null-Terminated String Constructor
         filtered_string_view(const char* str, filter predicate); // 2.4.5. Null-Terminated String with Predicate
-                                                                 // Constructor
+
+        // 2.4.6 Copy and Move Constructors
+        /* 1 */ filtered_string_view(const filtered_string_view& other);
+        /* 2 */ filtered_string_view(filtered_string_view&& other) noexcept;
 
         using iterator = void; // change this
         using const_iterator = void; // change this
