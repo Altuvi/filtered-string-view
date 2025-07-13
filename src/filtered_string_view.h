@@ -8,7 +8,7 @@
 #include <string>
 
 namespace fsv {
-    using filter = std::function<bool(const char&)>;
+    using filter = std::function<bool(const char&)>; // returns bool and takes in a const char&
 
     class filtered_string_view {
         class iter {
