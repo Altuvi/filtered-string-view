@@ -133,3 +133,51 @@ TEST_CASE("at() bounds checking") {
     CHECK_THROWS_AS(sv1.at(0), std::domain_error);
     CHECK_THROWS_AS(sv1.at(1), std::domain_error);
 }
+
+TEST_CASE("size()") {
+    SECTION("No predicate");
+    auto sv = fsv::filtered_string_view{"Maltese"};
+
+    CHECK(sv.size() == 7);
+
+    SECTION("With predicate");
+    auto sv1 = fsv::filtered_string_view{"Toy Poodle", [](const char& c) { return c == 'o'; }};
+
+    CHECK(sv1.size() == 3);
+}
+
+TEST_CASE("empty()") {
+    SECTION("Non-empty fsv");
+    auto sv = fsv::filtered_string_view{"Australian Shephard"};
+
+    CHECK(sv.size() > 0);
+    CHECK(sv.empty() == false);
+
+    SECTION("Empty fsv");
+    auto empty_sv = fsv::filtered_string_view{};
+
+    CHECK(empty_sv.size() == 0);
+    CHECK(empty_sv.empty() == true);
+
+    SECTION("Fsv with predicate");
+    auto pred_sv = fsv::filtered_string_view{"Border Collie", [](const char& c) { return c == 'z'; }};
+
+    CHECK(pred_sv.empty() == true);
+}
+
+TEST_CASE("data()") {
+    auto s = "Sum 42";
+    auto sv = fsv::filtered_string_view{s, [](const char& c) {
+                                            (void)c;
+                                            return false;
+                                        }};
+
+    CHECK(sv.data() != nullptr);
+
+    auto result = std::string{};
+    for (auto ptr = sv.data(); *ptr; ++ptr) {
+        result.push_back(*ptr);
+    }
+
+    CHECK(result == s);
+}
