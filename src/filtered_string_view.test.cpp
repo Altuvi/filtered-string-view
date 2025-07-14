@@ -1,6 +1,17 @@
 #include "./filtered_string_view.h"
 
 #include <catch2/catch.hpp>
+#include <set>
+
+// Helper predicates
+// is_vowel predicate
+auto is_vowel = [](char c) {
+    return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'A' || c == 'E' || c == 'I' || c == 'O'
+           || c == 'U';
+};
+
+// is_digit predicate
+auto is_digit = [](char c) { return std::isdigit(static_cast<unsigned char>(c)); };
 
 TEST_CASE("Default Constructor") {
     auto sv = fsv::filtered_string_view{};
@@ -103,4 +114,22 @@ TEST_CASE("String Type Conversion") {
     CHECK(s == expected_string);
 
     CHECK(sv.data() != s.data());
+}
+
+TEST_CASE("at() bounds checking") {
+    SECTION("Non-empty fsv");
+    auto sv = fsv::filtered_string_view{"Malamute", is_vowel};
+
+    CHECK(sv.size() == 4);
+    CHECK(sv.at(0) == 'a');
+    CHECK(sv.at(1) == 'a');
+    CHECK(sv.at(2) == 'u');
+    CHECK(sv.at(3) == 'e');
+    CHECK_THROWS_AS(sv.at(4), std::domain_error);
+
+    SECTION("Empty fsv");
+    auto sv1 = fsv::filtered_string_view{""};
+
+    CHECK_THROWS_AS(sv1.at(0), std::domain_error);
+    CHECK_THROWS_AS(sv1.at(1), std::domain_error);
 }
