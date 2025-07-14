@@ -5,20 +5,20 @@
 TEST_CASE("Default Constructor") {
     auto sv = fsv::filtered_string_view{};
 
-    REQUIRE(sv.size() == 0);
-    REQUIRE(sv.empty());
-    REQUIRE(sv.data() == nullptr);
+    CHECK(sv.size() == 0);
+    CHECK(sv.empty());
+    CHECK(sv.data() == nullptr);
 }
 
 TEST_CASE("Implicit String Constructor") {
     auto s = std::string{"cat"};
     auto sv = fsv::filtered_string_view{s};
 
-    REQUIRE(sv.size() == 3);
-    REQUIRE(!sv.empty());
-    REQUIRE(sv[0] == 'c');
-    REQUIRE(sv[1] == 'a');
-    REQUIRE(sv[2] == 't');
+    CHECK(sv.size() == 3);
+    CHECK(!sv.empty());
+    CHECK(sv[0] == 'c');
+    CHECK(sv[1] == 'a');
+    CHECK(sv[2] == 't');
 }
 
 TEST_CASE("String Constructor with Predicate") {
@@ -26,26 +26,49 @@ TEST_CASE("String Constructor with Predicate") {
     auto pred = [](const char& c) { return c == 'a'; };
     auto sv = fsv::filtered_string_view{s, pred};
 
-    REQUIRE(sv.size() == 1);
-    REQUIRE(!sv.empty());
-    REQUIRE(sv[0] == 'a');
+    CHECK(sv.size() == 1);
+    CHECK(!sv.empty());
+    CHECK(sv[0] == 'a');
 }
 
 TEST_CASE("Implicit Null-Terminated String Constructor") {
     auto sv = fsv::filtered_string_view{"cat"};
 
-    REQUIRE(sv.size() == 3);
-    REQUIRE(!sv.empty());
-    REQUIRE(sv[0] == 'c');
-    REQUIRE(sv[1] == 'a');
-    REQUIRE(sv[2] == 't');
+    CHECK(sv.size() == 3);
+    CHECK(!sv.empty());
+    CHECK(sv[0] == 'c');
+    CHECK(sv[1] == 'a');
+    CHECK(sv[2] == 't');
 }
 
 TEST_CASE("Null-Terminated String with Predicate Constructor") {
     auto pred = [](const char& c) { return c == 'a'; };
     auto sv = fsv::filtered_string_view{"cat", pred};
 
-    REQUIRE(sv.size() == 1);
-    REQUIRE(!sv.empty());
-    REQUIRE(sv[0] == 'a');
+    CHECK(sv.size() == 1);
+    CHECK(!sv.empty());
+    CHECK(sv[0] == 'a');
+}
+
+TEST_CASE("Copy and Move Constructor") {
+    SECTION("Copy Constructor");
+    auto sv1 = fsv::filtered_string_view("bulldog");
+    const auto copy = sv1;
+
+    CHECK(copy.data() == sv1.data());
+
+    SECTION("Move Constructor");
+    const auto move = std::move(sv1);
+
+    CHECK(move.data() == copy.data());
+    CHECK(sv1.data() == nullptr);
+}
+
+TEST_CASE("Copy Assignment") {
+    auto pred = [](const char& c) { return c == '4' || c == '2'; };
+    auto fsv1 = fsv::filtered_string_view{"42 bro", pred};
+    auto fsv2 = fsv::filtered_string_view{};
+    fsv2 = fsv1;
+
+    CHECK(fsv2.data() == fsv1.data());
 }
