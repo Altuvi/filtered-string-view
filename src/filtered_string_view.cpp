@@ -80,33 +80,57 @@ namespace fsv {
     }
 
     // 2.5.3. Subscript
-    auto filtered_string_view::operator[](size_t n) -> const char& {
+    auto filtered_string_view::operator[](size_t n) const -> const char& {
         std::size_t filtered_index = 0; // Store index of filtered string
 
-        for (std::size_t i = 0; i < length_; ++i) {
-            if (predicate_(pointer_[i])) {
-                if (filtered_index == n) {
-                    return pointer_[i];
-                }
-                ++filtered_index; // Only increment if predicate is satisfied
-            }
-        }
+        auto it = std::find_if(pointer_, pointer_ + length_, [this, &filtered_index, n](char c) {
+            // Return true if satisfy predicate and post-incremented filtered index = n
+            return predicate_(c) && filtered_index++ == n;
+        });
 
-        // Can't be reached here unless accessing an invalid index (undefined behaviour)
-        return pointer_[length_];
+        return *it; // undefined behaviour if not found
     }
 
     // 2.5.4. String Type Conversion
     filtered_string_view::operator std::string() const {
         auto result = std::string{}; // Initialise string
 
-        for (std::size_t i = 0; i < length_; ++i) {
-            if (predicate_(pointer_[i])) {
-                result.push_back(pointer_[i]);
-            }
-        }
+        // Iterate and filter fsv, returning string satsifying predicate
+        std::for_each(pointer_, pointer_ + length_, [this, &result](char c) {
+            if (predicate_(c))
+                result.push_back(c);
+        });
 
         return result;
+    }
+
+    // 2.6. Member Functions
+    // 2.6.1. at
+    // auto filtered_string_view::at(size_t index) const -> const char& {
+    //     if (index < 0 || index >= size()) {
+    //         throw std::domain_error{"filtered_string_view::at(<index>): invalid index"}
+    //     }
+
+    // }
+
+    // 2.6.2. size
+    auto filtered_string_view::size() const noexcept -> std::size_t {
+        return static_cast<std::size_t>(std::count_if(pointer_, pointer_ + length_, predicate_));
+    }
+
+    // 2.6.3. empty
+    auto filtered_string_view::empty() const noexcept -> bool {
+        return size() == 0;
+    }
+
+    // 2.6.4. data
+    auto filtered_string_view::data() const noexcept -> const char* {
+        return pointer_;
+    }
+
+    // 2.6.5. predicate
+    auto filtered_string_view::predicate() const noexcept -> const filter& {
+        return predicate_;
     }
 
 } // namespace fsv

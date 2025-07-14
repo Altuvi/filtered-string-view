@@ -54,9 +54,16 @@ namespace fsv {
         // 2.5.2. Move Assignment
         auto operator=(filtered_string_view&& other) noexcept -> filtered_string_view&;
         // 2.5.3. Subscript
-        auto operator[](size_t n) -> const char&;
+        auto operator[](size_t n) const -> const char&;
         // 2.5.4. String Type Conversion
         explicit operator std::string() const;
+
+        // 2.6. Member Functions
+        auto at(size_t index) const -> const char&; // 2.6.1. at
+        auto size() const noexcept -> std::size_t; // 2.6.2. size
+        auto empty() const noexcept -> bool; // 2.6.3. empty
+        auto data() const noexcept -> const char*; // 2.6.4. data
+        auto predicate() const noexcept -> const filter&; // 2.6.5. predicate
 
         using iterator = void; // change this
         using const_iterator = void; // change this
