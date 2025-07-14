@@ -74,7 +74,7 @@ namespace fsv {
             // moved from object should be left in the same state as a move-constructed filtered_string_view.
             other.pointer_ = nullptr;
             other.length_ = 0;
-            other.predicate_ = filtered_string_view::default_predicate;
+            other.predicate_ = filter{};
         }
         return *this;
     }
@@ -106,12 +106,19 @@ namespace fsv {
 
     // 2.6. Member Functions
     // 2.6.1. at
-    // auto filtered_string_view::at(size_t index) const -> const char& {
-    //     if (index < 0 || index >= size()) {
-    //         throw std::domain_error{"filtered_string_view::at(<index>): invalid index"}
-    //     }
+    auto filtered_string_view::at(size_t index) const -> const char& {
+        if (index >= size()) {
+            throw std::domain_error{"filtered_string_view::at(" + std::to_string(index) + "): invalid index"};
+        }
+        std::size_t filtered_index = 0; // Store index of filtered string
 
-    // }
+        auto it = std::find_if(pointer_, pointer_ + length_, [this, &filtered_index, index](char c) {
+            // Return true if satisfy predicate and post-incremented filtered index = n
+            return predicate_(c) && filtered_index++ == index;
+        });
+
+        return *it; // Dereference iter pointer to char reference object
+    }
 
     // 2.6.2. size
     auto filtered_string_view::size() const noexcept -> std::size_t {
