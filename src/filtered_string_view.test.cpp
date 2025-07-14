@@ -1,6 +1,7 @@
 #include "./filtered_string_view.h"
 
 #include <catch2/catch.hpp>
+#include <iostream>
 #include <set>
 
 // Helper predicates
@@ -116,7 +117,7 @@ TEST_CASE("String Type Conversion") {
     CHECK(sv.data() != s.data());
 }
 
-TEST_CASE("at() bounds checking") {
+TEST_CASE("at() bounds checking returns correctly") {
     SECTION("Non-empty fsv");
     auto sv = fsv::filtered_string_view{"Malamute", is_vowel};
 
@@ -134,7 +135,7 @@ TEST_CASE("at() bounds checking") {
     CHECK_THROWS_AS(sv1.at(1), std::domain_error);
 }
 
-TEST_CASE("size()") {
+TEST_CASE("size() returns correctly") {
     SECTION("No predicate");
     auto sv = fsv::filtered_string_view{"Maltese"};
 
@@ -146,7 +147,7 @@ TEST_CASE("size()") {
     CHECK(sv1.size() == 3);
 }
 
-TEST_CASE("empty()") {
+TEST_CASE("empty() returns correctly") {
     SECTION("Non-empty fsv");
     auto sv = fsv::filtered_string_view{"Australian Shephard"};
 
@@ -165,7 +166,7 @@ TEST_CASE("empty()") {
     CHECK(pred_sv.empty() == true);
 }
 
-TEST_CASE("data()") {
+TEST_CASE("data() returns correctly") {
     auto s = "Sum 42";
     auto sv = fsv::filtered_string_view{s, [](const char& c) {
                                             (void)c;
@@ -180,4 +181,16 @@ TEST_CASE("data()") {
     }
 
     CHECK(result == s);
+}
+
+TEST_CASE("predicate() returns correctly") {
+    const auto print_and_return_true = [](const char&) {
+        std::cout << "hi!";
+        return true;
+    };
+    const auto s = fsv::filtered_string_view{"doggo", print_and_return_true};
+
+    const auto& predicate = s.predicate();
+
+    CHECK(predicate(char{}) == true);
 }
