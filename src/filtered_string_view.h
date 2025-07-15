@@ -45,8 +45,8 @@ namespace fsv {
 
             /* Implementation-specific private members */
             const char* curr_pointer_;
-            const char* begin_;
-            const char* end_;
+            const char* begin_; // pointer to first char in unfiltered string
+            const char* end_; // pointer to one past last char in unfiltered string
             const filter* predicate_;
         };
 
@@ -85,6 +85,43 @@ namespace fsv {
         using const_iterator = iter;
         using reverse_iterator = std::reverse_iterator<iterator>;
         using const_reverse_iterator = std::reverse_iterator<const_iterator>;
+
+        // 2.10 Range
+        // non-const begin/end
+        auto begin() -> iterator;
+        auto end() -> iterator;
+
+        // const begin/end
+        auto begin() const -> const_iterator {
+            return cbegin();
+        };
+        auto cbegin() const -> const_iterator;
+        auto end() const -> const_iterator {
+            return cend();
+        };
+        auto cend() const -> const_iterator;
+
+        // non-const rbegin/rend
+        auto rbegin() -> reverse_iterator {
+            return reverse_iterator{end()};
+        }
+        auto rend() -> reverse_iterator {
+            return reverse_iterator{begin()};
+        }
+
+        // const rbegin/rend
+        auto rbegin() const -> const_reverse_iterator {
+            return crbegin();
+        }
+        auto rend() const -> const_reverse_iterator {
+            return crend();
+        }
+        auto crbegin() const -> const_reverse_iterator {
+            return const_reverse_iterator{cend()};
+        }
+        auto crend() const -> const_reverse_iterator {
+            return const_reverse_iterator{cbegin()};
+        }
 
     private:
         /* Implementation-specific helper functions*/
