@@ -200,4 +200,21 @@ namespace fsv {
         return old;
     }
 
+    // 2.10 Ranges (begin() and end() methods)
+    auto filtered_string_view::begin() -> iterator {
+        auto filtered_begin_ptr = pointer_;
+        auto past_end_ptr = pointer_ + length_;
+
+        // Get pointer to first char that satisfies predicate
+        while (filtered_begin_ptr != past_end_ptr && !predicate_(*filtered_begin_ptr)) {
+            ++filtered_begin_ptr;
+        }
+
+        return iter{filtered_begin_ptr, pointer_, past_end_ptr, &predicate_};
+    }
+
+    auto filtered_string_view::end() -> iterator {
+        return iter{pointer_ + length_, pointer_, pointer_ + length_, &predicate_};
+    }
+
 } // namespace fsv
