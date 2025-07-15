@@ -13,25 +13,35 @@ namespace fsv {
     class filtered_string_view {
         class iter {
         public:
-            using MEMBER_TYPEDEFS_GO_HERE = void;
+            using iterator_category = std::bidirectional_iterator_tag;
+            using value_type = char;
+            using reference = const char&;
+            using pointer = void;
+            using difference_type = std::ptrdiff_t;
 
-            iter();
+            iter() = default; // Public default constructor
 
-            auto operator*() const -> void; // change this
+            auto operator*() const -> void; // change this (*it)
             auto operator->() const -> void; // change this
 
-            auto operator++() -> iter&;
-            auto operator++(int) -> iter;
-            auto operator--() -> iter&;
-            auto operator--(int) -> iter;
+            auto operator++() -> iter&; // it++
+            auto operator++(int) -> iter; // ++it
+            auto operator--() -> iter&; // it--
+            auto operator--(int) -> iter; // --it
 
-            friend auto operator==(const iter&, const iter&) -> bool;
-            friend auto operator!=(const iter&, const iter&) -> bool;
+            friend auto operator==(const iter& it1, const iter& it2) -> bool;
+            friend auto operator!=(const iter& it1, const iter& it2) -> bool;
 
         private:
             /* Implementation-specific helper functions*/
+            // Private constructor
+            iter(char* curr_pointer)
+            : curr_pointer_{curr_pointer} {}
 
             /* Implementation-specific private members */
+            char* curr_pointer_;
+
+            friend class filtered_string_view;
         };
 
     public:
@@ -65,10 +75,10 @@ namespace fsv {
         auto data() const noexcept -> const char*; // 2.6.4. data
         auto predicate() const noexcept -> const filter&; // 2.6.5. predicate
 
-        using iterator = void; // change this
-        using const_iterator = void; // change this
-        using reverse_iterator = void; // change this
-        using const_reverse_iterator = void; // change this
+        using iterator = iter;
+        using const_iterator = iter;
+        using reverse_iterator = std::reverse_iterator<iterator>;
+        using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
     private:
         /* Implementation-specific helper functions*/
