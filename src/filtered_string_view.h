@@ -52,7 +52,7 @@ namespace fsv {
 
     public:
         static filter default_predicate; // 2.3.1 only one version in every object
-        ~filtered_string_view() = default;
+        ~filtered_string_view() noexcept = default;
 
         filtered_string_view(); // 2.4.1. Default Constructor
         filtered_string_view(const std::string& str); // 2.4.2. Implicit String Constructor
