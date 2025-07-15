@@ -159,6 +159,45 @@ namespace fsv {
     }
 
     // Pre-increment
-    // auto filtered_string_view::iter::operator++() -> iter& {}
+    auto filtered_string_view::iter::operator++() -> iter& {
+        if (curr_pointer_ == end_)
+            return *this; // return immediately if current pointer points to end of fsv
+        do {
+            ++curr_pointer_;
+        } while (curr_pointer_ != end_ && !(*predicate_)(*curr_pointer_)); // Check if pointer is not at the end and
+                                                                           // skip chars that don't satisfy the
+                                                                           // predicate
+        return *this;
+    }
+
+    // Post-increment
+    auto filtered_string_view::iter::operator++(int) -> iter {
+        auto old = *this; // save copy of object
+        ++(*this); // Increment self
+        return old;
+    }
+
+    // Pre-decrement
+    auto filtered_string_view::iter::operator--() -> iter& {
+        if (curr_pointer_ == begin_)
+            return *this; // return immediately if current pointer points to start of fsv
+
+        do {
+            --curr_pointer_;
+            // If current pointer satisfies predicate break out of loop and return object
+            if ((*predicate_)(*curr_pointer_)) {
+                break;
+            }
+        } while (curr_pointer_ != begin_);
+
+        return *this;
+    }
+
+    // Post-decrement
+    auto filtered_string_view::iter::operator--(int) -> iter {
+        auto old = *this;
+        --(*this);
+        return old;
+    }
 
 } // namespace fsv
