@@ -12,6 +12,8 @@ namespace fsv {
 
     class filtered_string_view {
         class iter {
+            friend class filtered_string_view;
+
         public:
             using iterator_category = std::bidirectional_iterator_tag;
             using value_type = char;
@@ -21,8 +23,8 @@ namespace fsv {
 
             iter() = default; // Public default constructor
 
-            auto operator*() const -> void; // change this (*it)
-            auto operator->() const -> void; // change this
+            auto operator*() const -> reference;
+            auto operator->() const -> const char*;
 
             auto operator++() -> iter&; // it++
             auto operator++(int) -> iter; // ++it
@@ -35,13 +37,13 @@ namespace fsv {
         private:
             /* Implementation-specific helper functions*/
             // Private constructor
-            iter(char* curr_pointer)
-            : curr_pointer_{curr_pointer} {}
+            iter(const char* curr_pointer, const char* begin, const char* end, const filter* predicate);
 
             /* Implementation-specific private members */
-            char* curr_pointer_;
-
-            friend class filtered_string_view;
+            const char* curr_pointer_;
+            const char* begin_;
+            const char* end_;
+            const filter* predicate_;
         };
 
     public:

@@ -140,4 +140,25 @@ namespace fsv {
         return predicate_;
     }
 
+    // 2.9. Iterator
+    // Private constructor
+    filtered_string_view::iter::iter(const char* curr_pointer, const char* begin, const char* end, const filter* predicate)
+    : curr_pointer_{curr_pointer}
+    , begin_{begin}
+    , end_{end}
+    , predicate_{predicate} {}
+
+    // Dereference
+    auto filtered_string_view::iter::operator*() const -> reference {
+        return *curr_pointer_;
+    }
+
+    // Arrow operator
+    auto filtered_string_view::iter::operator->() const -> const char* {
+        return curr_pointer_;
+    }
+
+    // Pre-increment
+    // auto filtered_string_view::iter::operator++() -> iter& {}
+
 } // namespace fsv
