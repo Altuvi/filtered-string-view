@@ -31,8 +31,12 @@ namespace fsv {
             auto operator--() -> iter&; // it--
             auto operator--(int) -> iter; // --it
 
-            friend auto operator==(const iter& it1, const iter& it2) -> bool;
-            friend auto operator!=(const iter& it1, const iter& it2) -> bool;
+            friend auto operator==(const iter& it1, const iter& it2) -> bool {
+                return it1.curr_pointer_ == it2.curr_pointer_;
+            };
+            friend auto operator!=(const iter& it1, const iter& it2) -> bool {
+                return !(it1 == it2);
+            };
 
         private:
             /* Implementation-specific helper functions*/
