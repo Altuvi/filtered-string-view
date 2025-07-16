@@ -96,8 +96,8 @@ namespace fsv {
         friend auto compose(const filtered_string_view& fsv, const std::vector<filter>& filts) -> filtered_string_view;
 
         // 2.8.2. split
-        // friend auto split(const filtered_string_view& fsv, const filtered_string_view& tok) ->
-        // std::vector<filtered_string_view>;
+        friend auto split(const filtered_string_view& fsv, const filtered_string_view& tok)
+            -> std::vector<filtered_string_view>;
 
         // 2.8.3. substr
         friend auto substr(const filtered_string_view& fsv, size_t pos, std::optional<size_t> count)

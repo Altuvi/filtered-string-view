@@ -166,6 +166,37 @@ namespace fsv {
         return filtered_string_view{fsv.pointer_, fsv.length_, combined};
     }
 
+    // 2.8.2. split
+    auto split(const filtered_string_view& fsv, const filtered_string_view& tok) -> std::vector<filtered_string_view> {
+        // Materialise fsv and token
+        const auto filtered_string = std::string{fsv};
+        const auto token = std::string{tok};
+
+        // Return vector with copied fsv if token not in filtered string
+        if (filtered_string.find(token) == std::string::npos || token.empty() || filtered_string.empty()) {
+            return std::vector{filtered_string_view{fsv}};
+        }
+
+        // Here token and fsv are non empty and token exists in filtered string
+        auto result = std::vector<filtered_string_view>{};
+        size_t current_pos = 0;
+        size_t found_pos = 0;
+
+        // Loop as long as token exists from current position of string
+        while ((found_pos = filtered_string.find(token, current_pos)) != std::string::npos) {
+            // Create slice of filtered string using substr
+            result.push_back(fsv::substr(fsv, current_pos, found_pos - current_pos));
+
+            // Update current position past token
+            current_pos = found_pos + token.length();
+        }
+
+        // Append final part of filtered string
+        result.push_back(fsv::substr(fsv, current_pos, filtered_string.length() - current_pos));
+
+        return result;
+    }
+
     // 2.8.3. substr
     auto substr(const filtered_string_view& fsv, size_t pos, std::optional<size_t> count) -> filtered_string_view {
         // Throw out of range object if pos > size of fsv
@@ -207,9 +238,7 @@ namespace fsv {
     }
 
     // Arrow operator
-    auto filtered_string_view::iter::operator->() const -> pointer {
-        return;
-    }
+    auto filtered_string_view::iter::operator->() const -> pointer{};
 
     // Pre-increment
     auto filtered_string_view::iter::operator++() -> iter& {
@@ -232,17 +261,19 @@ namespace fsv {
 
     // Pre-decrement
     auto filtered_string_view::iter::operator--() -> iter& {
+        // return immediately if current pointer points to start of fsv
         if (curr_pointer_ == begin_)
-            return *this; // return immediately if current pointer points to start of fsv
+            return *this;
 
-        do {
+        // Loop until a char satisifies predicate and is not the first char
+        while (curr_pointer_ != begin_) {
             --curr_pointer_;
-            // If current pointer satisfies predicate break out of loop and return object
             if ((*predicate_)(*curr_pointer_)) {
-                break;
+                return *this;
             }
-        } while (curr_pointer_ != begin_);
+        }
 
+        // Return begin_ if reached here
         return *this;
     }
 
