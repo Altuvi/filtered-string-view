@@ -24,7 +24,7 @@ namespace fsv {
             iter() = default; // Public default constructor
 
             auto operator*() const -> reference;
-            auto operator->() const -> const char*;
+            auto operator->() const -> pointer;
 
             auto operator++() -> iter&; // it++
             auto operator++(int) -> iter; // ++it
@@ -95,6 +95,14 @@ namespace fsv {
         // 2.8.1 compose
         friend auto compose(const filtered_string_view& fsv, const std::vector<filter>& filts) -> filtered_string_view;
 
+        // 2.8.2. split
+        // friend auto split(const filtered_string_view& fsv, const filtered_string_view& tok) ->
+        // std::vector<filtered_string_view>;
+
+        // 2.8.3. substr
+        friend auto substr(const filtered_string_view& fsv, size_t pos, std::optional<size_t> count)
+            -> filtered_string_view;
+
         using iterator = iter;
         using const_iterator = iter;
         using reverse_iterator = std::reverse_iterator<iterator>;
@@ -146,6 +154,9 @@ namespace fsv {
         std::size_t length_; // length of og string
         filter predicate_;
     };
+
+    auto substr(const filtered_string_view& fsv, size_t pos = 0, std::optional<size_t> count = std::nullopt)
+        -> filtered_string_view;
 } // namespace fsv
 
 #endif // COMP6771_ASS2_FSV_H

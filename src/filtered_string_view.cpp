@@ -107,17 +107,11 @@ namespace fsv {
     // 2.6. Member Functions
     // 2.6.1. at
     auto filtered_string_view::at(size_t index) const -> const char& {
+        // Throw error if index is out of bounds
         if (index >= size()) {
             throw std::domain_error{"filtered_string_view::at(" + std::to_string(index) + "): invalid index"};
         }
-        std::size_t filtered_index = 0; // Store index of filtered string
-
-        auto it = std::find_if(pointer_, pointer_ + length_, [this, &filtered_index, index](char c) {
-            // Return true if satisfy predicate and post-incremented filtered index = n
-            return predicate_(c) && filtered_index++ == index;
-        });
-
-        return *it; // Dereference iter pointer to char reference object
+        return (*this)[index]; // Call subscript operator
     }
 
     // 2.6.2. size
@@ -143,13 +137,17 @@ namespace fsv {
     // 2.7. Non-Member Opeerators
     // 2.7.1. Equality Comparison
     auto operator==(const filtered_string_view& lhs, const filtered_string_view& rhs) -> bool {
+        // Check if sizes are equal
+        if (lhs.size() != rhs.size())
+            return false;
+
         // Compare fsvs using std::equal
         return std::equal(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
     }
 
     // 2.7.2. Relational Comparison
     auto operator<=>(const filtered_string_view& lhs, const filtered_string_view& rhs) -> std::strong_ordering {
-        return static_cast<std::string>(lhs) <=> static_cast<std::string>(rhs);
+        return std::lexicographical_compare_three_way(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
     }
 
     // 2.7.3. Output Stream
@@ -168,6 +166,33 @@ namespace fsv {
         return filtered_string_view{fsv.pointer_, fsv.length_, combined};
     }
 
+    // 2.8.3. substr
+    auto substr(const filtered_string_view& fsv, size_t pos, std::optional<size_t> count) -> filtered_string_view {
+        // Throw out of range object if pos > size of fsv
+        if (pos > fsv.size()) {
+            throw std::out_of_range{"filtered_string_view::substr(" + std::to_string(pos)
+                                    + "): position out of range for filtered string of size "
+                                    + std::to_string(fsv.size())};
+        }
+        // Determine length of substring which can be used to specify range of chars from fsv
+        const auto substring_len = count ? std::min(*count, fsv.size() - pos) : fsv.size() - pos;
+
+        // Can determine substring at this point
+
+        // Use iterators to locate start and end positions in filtered view
+        auto it = fsv.begin();
+        std::advance(it, static_cast<std::ptrdiff_t>(pos));
+        const auto* start_ptr = (it == fsv.end()) ? fsv.data() + fsv.length_ : &(*it);
+
+        // Advance iterator to find end boundary
+        std::advance(it, static_cast<std::ptrdiff_t>(substring_len));
+        const auto* end_ptr = (it == fsv.end()) ? fsv.data() + fsv.length_ : &(*it);
+
+        // Compute raw range in the original string
+        const auto new_length = static_cast<size_t>(end_ptr - start_ptr);
+        return filtered_string_view{start_ptr, new_length, fsv.predicate()};
+    }
+
     // 2.9. Iterator
     // Private constructor
     filtered_string_view::iter::iter(const char* curr_pointer, const char* begin, const char* end, const filter* predicate)
@@ -182,8 +207,8 @@ namespace fsv {
     }
 
     // Arrow operator
-    auto filtered_string_view::iter::operator->() const -> const char* {
-        return curr_pointer_;
+    auto filtered_string_view::iter::operator->() const -> pointer {
+        return;
     }
 
     // Pre-increment
