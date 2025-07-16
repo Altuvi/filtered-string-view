@@ -149,12 +149,23 @@ namespace fsv {
 
     // 2.7.2. Relational Comparison
     auto operator<=>(const filtered_string_view& lhs, const filtered_string_view& rhs) -> std::strong_ordering {
-        return std::string(lhs) <=> std::string(rhs);
+        return static_cast<std::string>(lhs) <=> static_cast<std::string>(rhs);
     }
 
     // 2.7.3. Output Stream
     auto operator<<(std::ostream& os, const filtered_string_view& fsv) -> std::ostream& {
         return os << static_cast<std::string>(fsv);
+    }
+
+    // 2.8. Non-Member Utility Functions
+    // 2.8.1 compose
+    auto compose(const filtered_string_view& fsv, const std::vector<filter>& filts) -> filtered_string_view {
+        // Create new predicate that returns true if all filters in filts all return true
+        filter combined = [filts](const char& c) {
+            return std::all_of(filts.begin(), filts.end(), [&c](const filter& filt) { return filt(c); });
+        };
+
+        return filtered_string_view{fsv.pointer_, fsv.length_, combined};
     }
 
     // 2.9. Iterator

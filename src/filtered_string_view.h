@@ -81,6 +81,20 @@ namespace fsv {
         auto data() const noexcept -> const char*; // 2.6.4. data
         auto predicate() const noexcept -> const filter&; // 2.6.5. predicate
 
+        // 2.7. Non-Member Operators
+        // 2.7.1. Equality Comparison
+        friend auto operator==(const filtered_string_view& lhs, const filtered_string_view& rhs) -> bool;
+
+        // 2.7.2. Relational Comparison
+        friend auto operator<=>(const filtered_string_view& lhs, const filtered_string_view& rhs) -> std::strong_ordering;
+
+        // 2.7.3. Output Stream
+        friend auto operator<<(std::ostream& os, const filtered_string_view& fsv) -> std::ostream&;
+
+        // 2.8. Non-Member Utility Functions
+        // 2.8.1 compose
+        friend auto compose(const filtered_string_view& fsv, const std::vector<filter>& filts) -> filtered_string_view;
+
         using iterator = iter;
         using const_iterator = iter;
         using reverse_iterator = std::reverse_iterator<iterator>;
@@ -132,16 +146,6 @@ namespace fsv {
         std::size_t length_; // length of og string
         filter predicate_;
     };
-
-    // 2.7. Non-Member Operators
-    // 2.7.1. Equality Comparison
-    auto operator==(const filtered_string_view& lhs, const filtered_string_view& rhs) -> bool;
-
-    // 2.7.2. Relational Comparison
-    auto operator<=>(const filtered_string_view& lhs, const filtered_string_view& rhs) -> std::strong_ordering;
-
-    // 2.7.3. Output Stream
-    auto operator<<(std::ostream& os, const filtered_string_view& fsv) -> std::ostream&;
 } // namespace fsv
 
 #endif // COMP6771_ASS2_FSV_H
