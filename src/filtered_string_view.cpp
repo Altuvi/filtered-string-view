@@ -140,6 +140,23 @@ namespace fsv {
         return predicate_;
     }
 
+    // 2.7. Non-Member Opeerators
+    // 2.7.1. Equality Comparison
+    auto operator==(const filtered_string_view& lhs, const filtered_string_view& rhs) -> bool {
+        // Compare fsvs using std::equal
+        return std::equal(lhs.begin(), lhs.end(), rhs.begin(), rhs.end());
+    }
+
+    // 2.7.2. Relational Comparison
+    auto operator<=>(const filtered_string_view& lhs, const filtered_string_view& rhs) -> std::strong_ordering {
+        return std::string(lhs) <=> std::string(rhs);
+    }
+
+    // 2.7.3. Output Stream
+    auto operator<<(std::ostream& os, const filtered_string_view& fsv) -> std::ostream& {
+        return os << static_cast<std::string>(fsv);
+    }
+
     // 2.9. Iterator
     // Private constructor
     filtered_string_view::iter::iter(const char* curr_pointer, const char* begin, const char* end, const filter* predicate)

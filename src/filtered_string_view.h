@@ -88,18 +88,18 @@ namespace fsv {
 
         // 2.10 Range
         // non-const begin/end
-        auto begin() -> iterator; // implement this
-        auto end() -> iterator; // implement this
+        auto begin() -> iterator;
+        auto end() -> iterator;
 
         // const begin/end
         auto begin() const -> const_iterator {
             return cbegin();
         };
-        auto cbegin() const -> const_iterator; // implement this
+        auto cbegin() const -> const_iterator;
         auto end() const -> const_iterator {
             return cend();
         };
-        auto cend() const -> const_iterator; // implement this
+        auto cend() const -> const_iterator;
 
         // non-const rbegin/rend
         auto rbegin() -> reverse_iterator {
@@ -128,10 +128,20 @@ namespace fsv {
         filtered_string_view(const char* pointer, std::size_t length, filter predicate);
 
         /* Implementation-specific private members */
-        const char* pointer_;
-        std::size_t length_;
+        const char* pointer_; // pointer to og string
+        std::size_t length_; // length of og string
         filter predicate_;
     };
+
+    // 2.7. Non-Member Operators
+    // 2.7.1. Equality Comparison
+    auto operator==(const filtered_string_view& lhs, const filtered_string_view& rhs) -> bool;
+
+    // 2.7.2. Relational Comparison
+    auto operator<=>(const filtered_string_view& lhs, const filtered_string_view& rhs) -> std::strong_ordering;
+
+    // 2.7.3. Output Stream
+    auto operator<<(std::ostream& os, const filtered_string_view& fsv) -> std::ostream&;
 } // namespace fsv
 
 #endif // COMP6771_ASS2_FSV_H
