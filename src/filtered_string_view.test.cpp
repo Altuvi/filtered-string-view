@@ -231,21 +231,39 @@ TEST_CASE("empty() member function") {
     }
 }
 
-TEST_CASE("data() returns correctly") {
-    auto s = "Sum 42";
-    auto sv = fsv::filtered_string_view{s, [](const char& c) {
-                                            (void)c;
-                                            return false;
-                                        }};
+TEST_CASE("data() member function") {
+    SECTION("data() on a view constructed from a C-style string") {
+        auto original_string = "Sum 42";
 
-    CHECK(sv.data() != nullptr);
+        // The predicate filters everything, but data() should ignore this.
+        auto sv = fsv::filtered_string_view{original_string, [](const char&) { return false; }};
 
-    auto result = std::string{};
-    for (auto ptr = sv.data(); *ptr; ++ptr) {
-        result.push_back(*ptr);
+        // Returned pointer should be the same as the original pointer.
+        CHECK(sv.data() == original_string);
     }
 
-    CHECK(result == s);
+    SECTION("data() on a view constructed from a std::string") {
+        const std::string original_string = "Malamute";
+        auto sv = fsv::filtered_string_view{original_string};
+
+        // Returned pointer should point to the std::string's internal buffer.
+        CHECK(sv.data() == original_string.data());
+    }
+
+    SECTION("data() on a default-constructed view") {
+        auto sv_default = fsv::filtered_string_view{};
+
+        // Returned pointer should be nullptr.
+        CHECK(sv_default.data() == nullptr);
+    }
+
+    SECTION("data() on a moved-from view") {
+        auto sv1 = fsv::filtered_string_view{"some data"};
+        auto sv2 = std::move(sv1);
+
+        // Returned pointer of moved-from view should be nullptr
+        CHECK(sv1.data() == nullptr);
+    }
 }
 
 TEST_CASE("predicate() returns correctly") {
