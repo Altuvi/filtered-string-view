@@ -70,16 +70,16 @@ namespace fsv {
         // 2.5.2. Move Assignment
         auto operator=(filtered_string_view&& other) noexcept -> filtered_string_view&;
         // 2.5.3. Subscript
-        auto operator[](size_t n) const -> const char&;
+        [[nodiscard]] auto operator[](size_t n) const -> const char&;
         // 2.5.4. String Type Conversion
         explicit operator std::string() const;
 
         // 2.6. Member Functions
-        auto at(size_t index) const -> const char&; // 2.6.1. at
-        auto size() const noexcept -> std::size_t; // 2.6.2. size
-        auto empty() const noexcept -> bool; // 2.6.3. empty
-        auto data() const noexcept -> const char*; // 2.6.4. data
-        auto predicate() const noexcept -> const filter&; // 2.6.5. predicate
+        [[nodiscard]] auto at(size_t index) const -> const char&; // 2.6.1. at
+        [[nodiscard]] auto size() const -> std::size_t; // 2.6.2. size
+        [[nodiscard]] auto empty() const -> bool; // 2.6.3. empty
+        [[nodiscard]] auto data() const noexcept -> const char*; // 2.6.4. data
+        [[nodiscard]] auto predicate() const noexcept -> const filter&; // 2.6.5. predicate
 
         // 2.7. Non-Member Operators
         // 2.7.1. Equality Comparison
@@ -94,10 +94,6 @@ namespace fsv {
         // 2.8. Non-Member Utility Functions
         // 2.8.1 compose
         friend auto compose(const filtered_string_view& fsv, const std::vector<filter>& filts) -> filtered_string_view;
-
-        // 2.8.2. split
-        friend auto split(const filtered_string_view& fsv, const filtered_string_view& tok)
-            -> std::vector<filtered_string_view>;
 
         // 2.8.3. substr
         friend auto substr(const filtered_string_view& fsv, size_t pos, std::optional<size_t> count)
@@ -155,7 +151,15 @@ namespace fsv {
         filter predicate_;
     };
 
-    auto substr(const filtered_string_view& fsv, size_t pos = 0, std::optional<size_t> count = std::nullopt)
+    // 2.8.1 compose
+    [[nodiscard]] auto compose(const filtered_string_view& fsv, const std::vector<filter>& filts) -> filtered_string_view;
+
+    // 2.8.2. split
+    [[nodiscard]] auto split(const filtered_string_view& fsv, const filtered_string_view& tok)
+        -> std::vector<filtered_string_view>;
+
+    // 2.8.3. substr
+    [[nodiscard]] auto substr(const filtered_string_view& fsv, size_t pos = 0, std::optional<size_t> count = std::nullopt)
         -> filtered_string_view;
 } // namespace fsv
 

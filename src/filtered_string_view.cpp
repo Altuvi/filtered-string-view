@@ -115,12 +115,12 @@ namespace fsv {
     }
 
     // 2.6.2. size
-    auto filtered_string_view::size() const noexcept -> std::size_t {
+    auto filtered_string_view::size() const -> std::size_t {
         return static_cast<std::size_t>(std::count_if(pointer_, pointer_ + length_, predicate_));
     }
 
     // 2.6.3. empty
-    auto filtered_string_view::empty() const noexcept -> bool {
+    auto filtered_string_view::empty() const -> bool {
         return size() == 0;
     }
 
