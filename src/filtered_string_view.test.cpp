@@ -500,4 +500,15 @@ TEST_CASE("filtered_string_view::operator<<") {
 
         CHECK(ss.str().empty());
     }
+
+    SECTION("Chaining stream operations") {
+        auto sv1 = fsv::filtered_string_view{"ab_c", is_alpha}; // -> "abc"
+        auto sv2 = fsv::filtered_string_view{"12-3", is_digit}; // -> "123"
+
+        std::stringstream ss;
+        // Test operator returns std::ostream& correctly, allowing chaining.
+        ss << "Data: " << sv1 << ", " << sv2 << ".";
+
+        CHECK(ss.str() == "Data: abc, 123.");
+    }
 }
