@@ -307,3 +307,37 @@ TEST_CASE("predicate() member function") {
         CHECK(ptr1 == ptr2);
     }
 }
+
+TEST_CASE("filtered_string_view::operator== (and != implicitly)") {
+    SECTION("Two views with identical content and default predicates") {
+        auto sv1 = fsv::filtered_string_view{"hello world"};
+        auto sv2 = fsv::filtered_string_view{"hello world"};
+
+        CHECK(sv1 == sv2);
+        CHECK_FALSE(sv1 != sv2);
+    }
+
+    SECTION("Two views with different content are not equal") {
+        auto const lo = fsv::filtered_string_view{"aaa"};
+        auto const hi = fsv::filtered_string_view{"zzz"};
+
+        CHECK_FALSE(lo == hi);
+        CHECK(lo != hi);
+    }
+
+    SECTION("Two views with different lengths are not equal") {
+        auto sv_short = fsv::filtered_string_view{"abc"};
+        auto sv_long = fsv::filtered_string_view{"abcd"};
+
+        CHECK_FALSE(sv_short == sv_long);
+        CHECK(sv_short != sv_long);
+    }
+
+    SECTION("Comparison with an empty view") {
+        auto sv_non_empty = fsv::filtered_string_view{"a"};
+        auto sv_empty = fsv::filtered_string_view{""};
+
+        CHECK_FALSE(sv_non_empty == sv_empty);
+        CHECK(sv_empty == fsv::filtered_string_view{}); // Compare to default-constructed
+    }
+}
