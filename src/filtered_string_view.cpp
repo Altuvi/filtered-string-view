@@ -169,8 +169,8 @@ namespace fsv {
     // 2.8.2. split
     auto split(const filtered_string_view& fsv, const filtered_string_view& tok) -> std::vector<filtered_string_view> {
         // Materialise fsv and token
-        const auto filtered_string = std::string{fsv};
-        const auto token = std::string{tok};
+        const auto filtered_string = static_cast<std::string>(fsv);
+        const auto token = static_cast<std::string>(tok);
 
         // Return vector with copied fsv if token not in filtered string
         if (filtered_string.find(token) == std::string::npos || token.empty() || filtered_string.empty()) {

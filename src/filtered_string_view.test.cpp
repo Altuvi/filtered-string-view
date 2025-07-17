@@ -63,20 +63,26 @@ TEST_CASE("Null-Terminated String with Predicate Constructor") {
 }
 
 TEST_CASE("Copy and Move Constructor") {
-    SECTION("Copy Constructor");
     auto sv1 = fsv::filtered_string_view("bulldog");
-    const auto copy = sv1;
+    const auto* original_string = sv1.data();
 
-    CHECK(copy.data() == sv1.data());
+    SECTION("Copy Constructor should create a view to same underlying string") {
+        const auto copy = sv1;
 
-    SECTION("Move Constructor");
-    const auto move = std::move(sv1);
+        CHECK(copy.data() == original_string);
+        CHECK(sv1.data() == original_string); // The original should be unchanged
+    }
 
-    CHECK(move.data() == copy.data());
-    CHECK(sv1.data() == nullptr);
+    SECTION("Move constructor should move ownership and null the source") {
+        auto sv2 = sv1;
+        const auto move = std::move(sv2);
+
+        CHECK(move.data() == original_string);
+        CHECK(sv2.data() == nullptr); // The moved-from object should now be null
+    }
 }
 
-TEST_CASE("Copy Assignment") {
+TEST_CASE("Copy Assignment should assign another view have same underlying string") {
     auto pred = [](const char& c) { return c == '4' || c == '2'; };
     auto fsv1 = fsv::filtered_string_view{"42 bro", pred};
     auto fsv2 = fsv::filtered_string_view{};
@@ -85,7 +91,7 @@ TEST_CASE("Copy Assignment") {
     CHECK(fsv2.data() == fsv1.data());
 }
 
-TEST_CASE("Move Assignment") {
+TEST_CASE("Move Assignment should move ownership to premade view and null the source") {
     auto pred = [](const char& c) { return c == '8' || c == '9'; };
     auto fsv1 = fsv::filtered_string_view{"'89 baby", pred};
     auto fsv2 = fsv::filtered_string_view{};
@@ -98,7 +104,7 @@ TEST_CASE("Move Assignment") {
     CHECK(fsv2[1] == '9');
 }
 
-TEST_CASE("Subscript") {
+TEST_CASE("Subscript operator accesses filtered characters correctly") {
     auto pred = [](const char& c) { return c == '9' || c == '0' || c == ' '; };
     auto fsv1 = fsv::filtered_string_view{"only 90s kids understand", pred};
 
@@ -107,17 +113,42 @@ TEST_CASE("Subscript") {
     CHECK(fsv1[2] == '0');
 }
 
-TEST_CASE("String Type Conversion") {
-    auto sv = fsv::filtered_string_view("vizsla");
-    auto s = static_cast<std::string>(sv);
+TEST_CASE("String Type Conversion implemented correctly") {
+    SECTION("Converting view without predicate") {
+        auto sv = fsv::filtered_string_view("vizsla");
+        auto s = static_cast<std::string>(sv);
 
-    const auto expected_string = std::string{"vizsla"};
-    CHECK(s == expected_string);
+        const auto expected_string = std::string{"vizsla"};
+        CHECK(s == expected_string);
 
-    CHECK(sv.data() != s.data());
+        // Ensure view and string aren't pointing to the same underlying string
+        CHECK(sv.data() != s.data());
+    }
+
+    SECTION("Converting view with predicate") {
+        auto sv = fsv::filtered_string_view("vizsla", is_vowel);
+        auto s = static_cast<std::string>(sv);
+
+        const auto expected_string = std::string{"ia"};
+        CHECK(s == expected_string);
+
+        // Ensure view and string aren't pointing to the same underlying string
+        CHECK(sv.data() != s.data());
+    }
+
+    SECTION("Empty view") {
+        auto sv = fsv::filtered_string_view("");
+        auto s = static_cast<std::string>(sv);
+
+        const auto expected_string = std::string{""};
+        CHECK(s == expected_string);
+
+        // Ensure view and string aren't pointing to the same underlying string
+        CHECK(sv.data() != s.data());
+    }
 }
 
-TEST_CASE("at() bounds checking returns correctly") {
+TEST_CASE("at() member function") {
     SECTION("Non-empty fsv");
     auto sv = fsv::filtered_string_view{"Malamute", is_vowel};
 
