@@ -6,13 +6,16 @@
 
 // Helper predicates
 // is_vowel predicate
-auto is_vowel = [](char c) {
+auto is_vowel = [](const char& c) {
     return c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u' || c == 'A' || c == 'E' || c == 'I' || c == 'O'
            || c == 'U';
 };
 
 // is_digit predicate
-auto is_digit = [](char c) { return std::isdigit(static_cast<unsigned char>(c)); };
+auto is_digit = [](const char& c) { return std::isdigit(static_cast<unsigned char>(c)); };
+
+// is_alpha predicate (contains letters only)
+auto is_alpha = [](const char& c) { return std::isalpha(static_cast<unsigned char>(c)); };
 
 TEST_CASE("Default Constructor") {
     auto sv = fsv::filtered_string_view{};
@@ -457,5 +460,44 @@ TEST_CASE("filtered_string_view::operator<=>") {
         // Check less than or equal to self
         CHECK(sv1 <= sv1);
         CHECK(sv1 >= sv1);
+    }
+}
+
+TEST_CASE("filtered_string_view::operator<<") {
+    SECTION("Streaming a view with the default predicate") {
+        auto sv = fsv::filtered_string_view{"hello world"};
+
+        std::stringstream ss;
+        ss << sv;
+
+        CHECK(ss.str() == "hello world");
+    }
+
+    SECTION("Streaming a view with a filtering predicate") {
+        auto sv = fsv::filtered_string_view{"c++ > rust > java", [](const char& c) { return c == 'c' || c == '+'; }};
+
+        std::stringstream ss;
+        ss << sv;
+
+        CHECK(ss.str() == "c++");
+    }
+
+    SECTION("Streaming an empty view") {
+        auto sv_empty = fsv::filtered_string_view{""};
+
+        std::stringstream ss;
+        ss << sv_empty;
+
+        CHECK(ss.str().empty());
+    }
+
+    SECTION("Streaming a view that is empty due to filtering") {
+        auto sv_filtered_empty = fsv::filtered_string_view{"Rhythm", [](const char& c) { return c == 'a'; }};
+        REQUIRE(sv_filtered_empty.empty());
+
+        std::stringstream ss;
+        ss << sv_filtered_empty;
+
+        CHECK(ss.str().empty());
     }
 }
