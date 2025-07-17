@@ -411,7 +411,7 @@ TEST_CASE("filtered_string_view::operator<=>") {
 
     SECTION("Comparisons are based on filtered content") {
         auto lo = fsv::filtered_string_view{"horn"};
-        auto hi = fsv::filtered_string_view{"a mule", [](char const& c) { return c != 'a' && c != ' '; }}; // "mule"
+        auto hi = fsv::filtered_string_view{"a mule", [](char const& c) { return c != 'a' && c != ' '; }}; // -> "mule"
 
         REQUIRE(static_cast<std::string>(hi) == "mule");
 
@@ -420,5 +420,42 @@ TEST_CASE("filtered_string_view::operator<=>") {
         CHECK(lo < hi);
         CHECK_FALSE(lo > hi);
         CHECK(lo <= hi);
+    }
+
+    SECTION("Comparison with an empty view") {
+        auto sv_non_empty = fsv::filtered_string_view{"a"};
+        auto sv_empty = fsv::filtered_string_view{""};
+
+        // Any non-empty string is greater than an empty string.
+        CHECK((sv_non_empty <=> sv_empty) == std::strong_ordering::greater);
+        CHECK(sv_non_empty > sv_empty);
+
+        CHECK((sv_empty <=> sv_non_empty) == std::strong_ordering::less);
+        CHECK(sv_empty < sv_non_empty);
+    }
+
+    SECTION("Comparison of two views that filter to the same content") {
+        auto sv1 = fsv::filtered_string_view{"a1b2c", is_digit}; // -> "12"
+        auto sv2 = fsv::filtered_string_view{"x1y2z", is_digit}; // -> "12"
+
+        CHECK((sv1 <=> sv2) == std::strong_ordering::equal);
+        CHECK(sv1 == sv2);
+        CHECK(sv1 <= sv2);
+        CHECK(sv1 >= sv2);
+    }
+
+    SECTION("All six operators work correctly through the spaceship operator") {
+        auto sv1 = fsv::filtered_string_view{"apple"};
+        auto sv2 = fsv::filtered_string_view{"banana"};
+
+        CHECK(sv1 < sv2);
+        CHECK(sv2 > sv1);
+        CHECK(sv1 <= sv2);
+        CHECK(sv2 >= sv1);
+        CHECK(sv1 != sv2);
+
+        // Check less than or equal to self
+        CHECK(sv1 <= sv1);
+        CHECK(sv1 >= sv1);
     }
 }
