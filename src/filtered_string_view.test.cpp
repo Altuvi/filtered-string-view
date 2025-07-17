@@ -266,14 +266,44 @@ TEST_CASE("data() member function") {
     }
 }
 
-TEST_CASE("predicate() returns correctly") {
-    const auto print_and_return_true = [](const char&) {
-        std::cout << "hi!";
-        return true;
-    };
-    const auto s = fsv::filtered_string_view{"doggo", print_and_return_true};
+TEST_CASE("predicate() member function") {
+    SECTION("predicate() returns the predicate passed during construction") {
+        // Predicate accepts only the character 'X'.
+        auto pred_only_x = [](const char& c) { return c == 'X'; };
 
-    const auto& predicate = s.predicate();
+        auto sv = fsv::filtered_string_view{"abcXdef", pred_only_x};
 
-    CHECK(predicate(char{}) == true);
+        // Retrieve the predicate from the view.
+        const auto& retrieved_predicate = sv.predicate();
+
+        // Check if the retrieved predicate has the same behavior as the original.
+        CHECK(retrieved_predicate('a') == false);
+        CHECK(retrieved_predicate('X') == true);
+        CHECK(retrieved_predicate('d') == false);
+    }
+
+    SECTION("predicate() returns the default predicate when none is provided") {
+        auto sv_default = fsv::filtered_string_view{"some string"};
+
+        // Default predicate should always return true.
+        const auto& default_predicate_retrieved = sv_default.predicate();
+
+        CHECK(default_predicate_retrieved('a') == true);
+        CHECK(default_predicate_retrieved('Z') == true);
+        CHECK(default_predicate_retrieved('7') == true);
+        CHECK(default_predicate_retrieved('\n') == true);
+    }
+
+    SECTION("Returned predicate is a const reference to the internal one") {
+        auto pred = [](const char&) { return true; };
+        auto sv = fsv::filtered_string_view{"test", pred};
+
+        // Get address of the predicate returned by the function.
+        const void* ptr1 = &sv.predicate();
+        const void* ptr2 = &sv.predicate();
+
+        // Addresses should be the same on subsequent calls, confirming it's a reference to the original predicate, not
+        // a copy.
+        CHECK(ptr1 == ptr2);
+    }
 }
