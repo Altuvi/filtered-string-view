@@ -149,33 +149,56 @@ TEST_CASE("String Type Conversion implemented correctly") {
 }
 
 TEST_CASE("at() member function") {
-    SECTION("Non-empty fsv");
-    auto sv = fsv::filtered_string_view{"Malamute", is_vowel};
+    SECTION("Accessing elements with a predicate") {
+        auto sv = fsv::filtered_string_view{"Malamute", is_vowel};
+        // Expected filtered string is "aaue"
+        REQUIRE(sv.size() == 4);
 
-    CHECK(sv.size() == 4);
-    CHECK(sv.at(0) == 'a');
-    CHECK(sv.at(1) == 'a');
-    CHECK(sv.at(2) == 'u');
-    CHECK(sv.at(3) == 'e');
-    CHECK_THROWS_AS(sv.at(4), std::domain_error);
+        CHECK(sv.at(0) == 'a');
+        CHECK(sv.at(1) == 'a');
+        CHECK(sv.at(2) == 'u');
+        CHECK(sv.at(3) == 'e');
+    }
 
-    SECTION("Empty fsv");
-    auto sv1 = fsv::filtered_string_view{""};
+    SECTION("at() throws std::domain_error for out-of-bounds access") {
+        auto sv = fsv::filtered_string_view{"Malamute", is_vowel};
+        // size() is 4, so valid indices are 0, 1, 2, 3.
+        CHECK_THROWS_AS(sv.at(4), std::domain_error);
+    }
 
-    CHECK_THROWS_AS(sv1.at(0), std::domain_error);
-    CHECK_THROWS_AS(sv1.at(1), std::domain_error);
+    SECTION("at() throws on an empty view") {
+        auto sv_empty = fsv::filtered_string_view{""};
+        CHECK_THROWS_AS(sv_empty.at(0), std::domain_error);
+    }
+
+    SECTION("at() throws on a view that is empty due to filtering") {
+        // View has underlying data but a filtered size of 0.
+        auto sv_filtered_empty = fsv::filtered_string_view{"Rhythm", is_vowel};
+        REQUIRE(sv_filtered_empty.empty());
+        CHECK_THROWS_AS(sv_filtered_empty.at(0), std::domain_error);
+    }
 }
 
-TEST_CASE("size() returns correctly") {
-    SECTION("No predicate");
-    auto sv = fsv::filtered_string_view{"Maltese"};
+TEST_CASE("size() member function") {
+    SECTION("Return filtered view size correctly with default (true) predicate") {
+        auto sv_no_pred = fsv::filtered_string_view{"Maltese"};
+        CHECK(sv_no_pred.size() == 7);
 
-    CHECK(sv.size() == 7);
+        auto sv_empty_pred = fsv::filtered_string_view{""};
+        CHECK(sv_empty_pred.size() == 0);
+    }
 
-    SECTION("With predicate");
-    auto sv1 = fsv::filtered_string_view{"Toy Poodle", [](const char& c) { return c == 'o'; }};
+    SECTION("Return filtered view size correctly with a filtering predicate") {
+        auto sv_with_pred = fsv::filtered_string_view{"Toy Poodle", [](const char& c) { return c == 'o'; }};
+        // View should be ooo
+        CHECK(sv_with_pred.size() == 3);
+    }
 
-    CHECK(sv1.size() == 3);
+    SECTION("size() on a default-constructed view") {
+        // Should always have size 0
+        auto sv_default = fsv::filtered_string_view{};
+        CHECK(sv_default.size() == 0);
+    }
 }
 
 TEST_CASE("empty() returns correctly") {
