@@ -201,23 +201,34 @@ TEST_CASE("size() member function") {
     }
 }
 
-TEST_CASE("empty() returns correctly") {
-    SECTION("Non-empty fsv");
-    auto sv = fsv::filtered_string_view{"Australian Shephard"};
+TEST_CASE("empty() member function") {
+    SECTION("empty() returns false for a non-empty view with the default predicate") {
+        auto sv_non_empty = fsv::filtered_string_view{"Australian Shephard"};
 
-    CHECK(sv.size() > 0);
-    CHECK(sv.empty() == false);
+        CHECK(sv_non_empty.size() > 0);
+        CHECK_FALSE(sv_non_empty.empty());
+    }
 
-    SECTION("Empty fsv");
-    auto empty_sv = fsv::filtered_string_view{};
+    SECTION("empty() returns true for a default-constructed view") {
+        auto sv_default = fsv::filtered_string_view{};
+        CHECK(sv_default.empty());
+    }
 
-    CHECK(empty_sv.size() == 0);
-    CHECK(empty_sv.empty() == true);
+    SECTION("empty() returns true for a view constructed with an empty string") {
+        auto sv_empty_string = fsv::filtered_string_view{""};
+        CHECK(sv_empty_string.empty());
+    }
 
-    SECTION("Fsv with predicate");
-    auto pred_sv = fsv::filtered_string_view{"Border Collie", [](const char& c) { return c == 'z'; }};
+    SECTION("empty() returns true when a predicate filters all characters") {
+        // View has underlying data, but its filtered size is 0.
+        auto sv_filtered_to_empty = fsv::filtered_string_view{"Border Collie", [](const char& c) { return c == 'z'; }};
+        CHECK(sv_filtered_to_empty.empty());
+    }
 
-    CHECK(pred_sv.empty() == true);
+    SECTION("empty() returns false when a predicate leaves some characters") {
+        auto sv_filtered_non_empty = fsv::filtered_string_view{"Toy Poodle", [](const char& c) { return c == 'o'; }};
+        CHECK_FALSE(sv_filtered_non_empty.empty());
+    }
 }
 
 TEST_CASE("data() returns correctly") {
