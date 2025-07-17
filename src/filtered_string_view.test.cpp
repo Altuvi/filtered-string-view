@@ -340,4 +340,40 @@ TEST_CASE("filtered_string_view::operator== (and != implicitly)") {
         CHECK_FALSE(sv_non_empty == sv_empty);
         CHECK(sv_empty == fsv::filtered_string_view{}); // Compare to default-constructed
     }
+
+    SECTION("Equality is determined by filtered content, not underlying data") {
+        // Both sv1 and sv2 will have a filtered content of "123".
+        auto sv1 = fsv::filtered_string_view{"a1b2c3d", is_digit};
+        auto sv2 = fsv::filtered_string_view{"x1y2z3w", is_digit};
+
+        REQUIRE(static_cast<std::string>(sv1) == "123");
+        REQUIRE(static_cast<std::string>(sv2) == "123");
+
+        CHECK(sv1 == sv2);
+        CHECK_FALSE(sv1 != sv2);
+    }
+
+    SECTION("Views with different filtered content are not equal") {
+        // sv1 -> "123", sv2 -> "124"
+        auto sv1 = fsv::filtered_string_view{"a1b2c3d", is_digit};
+        auto sv2 = fsv::filtered_string_view{"x1y2z4w", is_digit};
+
+        CHECK_FALSE(sv1 == sv2);
+        CHECK(sv1 != sv2);
+    }
+
+    SECTION("Equality is not affected by the predicate function itself") {
+        // Two different predicates but the views should still be considered equal.
+        auto pred1 = [](const char& c) { return c > 'c'; }; // Keeps "de"
+        auto pred2 = [](const char& c) { return c == 'd' || c == 'e'; }; // Also keeps "de"
+
+        auto sv1 = fsv::filtered_string_view{"abcde", pred1};
+        auto sv2 = fsv::filtered_string_view{"abcde", pred2};
+
+        REQUIRE(static_cast<std::string>(sv1) == "de");
+        REQUIRE(static_cast<std::string>(sv2) == "de");
+
+        CHECK(sv1 == sv2);
+        CHECK_FALSE(sv1 != sv2);
+    }
 }
