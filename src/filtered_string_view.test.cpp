@@ -377,3 +377,48 @@ TEST_CASE("filtered_string_view::operator== (and != implicitly)") {
         CHECK_FALSE(sv1 != sv2);
     }
 }
+
+TEST_CASE("filtered_string_view::operator<=>") {
+    SECTION("Comparisons with default predicate") {
+        auto sv_abc = fsv::filtered_string_view{"abc"};
+        auto sv_abd = fsv::filtered_string_view{"abd"};
+        auto sv_xyz = fsv::filtered_string_view{"xyz"};
+
+        // Less than
+        CHECK((sv_abc <=> sv_abd) == std::strong_ordering::less);
+        CHECK(sv_abc < sv_abd);
+        CHECK((sv_abd <=> sv_xyz) == std::strong_ordering::less);
+        CHECK(sv_abd < sv_xyz);
+
+        // Greater than
+        CHECK((sv_xyz <=> sv_abc) == std::strong_ordering::greater);
+        CHECK(sv_xyz > sv_abc);
+
+        // Equal
+        CHECK((sv_abc <=> fsv::filtered_string_view{"abc"}) == std::strong_ordering::equal);
+        CHECK(sv_abc == fsv::filtered_string_view{"abc"});
+    }
+
+    SECTION("Comparisons where one view is a prefix of the other") {
+        auto sv_prefix = fsv::filtered_string_view{"cat"};
+        auto sv_full = fsv::filtered_string_view{"caterpillar"};
+
+        // Shorter string is less than a longer one if it's a prefix.
+        CHECK((sv_prefix <=> sv_full) == std::strong_ordering::less);
+        CHECK(sv_prefix < sv_full);
+        CHECK(sv_full > sv_prefix);
+    }
+
+    SECTION("Comparisons are based on filtered content") {
+        auto lo = fsv::filtered_string_view{"horn"};
+        auto hi = fsv::filtered_string_view{"a mule", [](char const& c) { return c != 'a' && c != ' '; }}; // "mule"
+
+        REQUIRE(static_cast<std::string>(hi) == "mule");
+
+        // "horn" comes before "mule" lexicographically.
+        CHECK((lo <=> hi) == std::strong_ordering::less);
+        CHECK(lo < hi);
+        CHECK_FALSE(lo > hi);
+        CHECK(lo <= hi);
+    }
+}
