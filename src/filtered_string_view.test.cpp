@@ -680,4 +680,22 @@ TEST_CASE("Non-Member Utility Function: substr") {
         auto sub = fsv::substr(sv, 2, 100);
         CHECK(static_cast<std::string>(sub) == "ort");
     }
+
+    SECTION("Edge Cases: Default arguments") {
+        auto sv = fsv::filtered_string_view{"default args"};
+
+        // Should return a copy of the entire view.
+        auto sub = fsv::substr(sv);
+        CHECK(sub == sv);
+    }
+
+    SECTION("Throws std::out_of_range for invalid position") {
+        auto sv_no_filter = fsv::filtered_string_view{"abcde"};
+        CHECK_THROWS_AS(fsv::substr(sv_no_filter, 6), std::out_of_range);
+
+        auto sv_with_filter = fsv::filtered_string_view{"the right honourable. anthony charles lynton BLAIR",
+                                                        [](const char& c) { return c >= 'A' && c <= 'Z'; }};
+        CHECK(sv_with_filter.size() == 5);
+        CHECK_THROWS_AS(fsv::substr(sv_with_filter, 6), std::out_of_range);
+    }
 }
