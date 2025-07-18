@@ -17,6 +17,15 @@ auto is_digit = [](const char& c) { return std::isdigit(static_cast<unsigned cha
 // is_alpha predicate (contains letters only)
 auto is_alpha = [](const char& c) { return std::isalpha(static_cast<unsigned char>(c)); };
 
+// Helper function: Convert vector of views to vector of strings
+auto views_to_strings = [](const std::vector<fsv::filtered_string_view>& views) {
+    auto strings = std::vector<std::string>{};
+    for (const auto& v : views) {
+        strings.push_back(static_cast<std::string>(v));
+    }
+    return strings;
+};
+
 TEST_CASE("Default Constructor") {
     auto sv = fsv::filtered_string_view{};
 
@@ -556,15 +565,6 @@ TEST_CASE("Non-Member Utility Function: compose") {
 }
 
 TEST_CASE("Non-Member Utility Function: split") {
-    // Helper function: Convert vector of views to vector of strings
-    auto views_to_strings = [](const std::vector<fsv::filtered_string_view>& views) {
-        auto strings = std::vector<std::string>{};
-        for (const auto& v : views) {
-            strings.push_back(static_cast<std::string>(v));
-        }
-        return strings;
-    };
-
     SECTION("Split in the middle") {
         auto sv = fsv::filtered_string_view{"a-b-c"};
         auto tok = fsv::filtered_string_view{"-"};
@@ -789,4 +789,32 @@ TEST_CASE("Iterators") {
         }
         CHECK(result == "ppp");
     }
+}
+
+TEST_CASE("Chained fsv operations") {
+    const auto original_str = std::string{"--1a 2b 3c--"};
+    auto sv = fsv::filtered_string_view{original_str};
+
+    // 1. create view that keeps only letters and digits using compose()
+    auto composed_sv = fsv::compose(sv,
+                                    {
+                                        [](const char& c) { return c != '-'; }, // not a dash
+                                        [](const char& c) { return c != ' '; }, // not a space
+                                        [](const char& c) { return std::isalnum(c); } // is letter/digit
+                                    });
+
+    // Expected: "1a2b3c"
+    CHECK(static_cast<std::string>(composed_sv) == "1a2b3c");
+
+    // 2. Create substring of composed view starting at index 1 and with length 4 -> "a2b3"
+    auto sub_sv = fsv::substr(composed_sv, 1, 4);
+    CHECK(static_cast<std::string>(sub_sv) == "a2b3");
+
+    // 3. Split substring by using token ""2b"
+    auto token = fsv::filtered_string_view{"2b"};
+
+    auto expected = std::vector<std::string>{"a", "3"};
+    auto split_sv = fsv::split(sub_sv, token);
+
+    CHECK(views_to_strings(split_sv) == expected);
 }
