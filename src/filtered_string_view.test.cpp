@@ -636,3 +636,48 @@ TEST_CASE("Non-Member Utility Function: split") {
         CHECK(static_cast<std::string>(result[0]) == "fishing");
     }
 }
+
+TEST_CASE("Non-Member Utility Function: substr") {
+    SECTION("Substring with position and count") {
+        auto sv = fsv::filtered_string_view{"new york city"};
+
+        auto sub = fsv::substr(sv, 4, 4);
+        CHECK(static_cast<std::string>(sub) == "york");
+    }
+
+    SECTION("Substring with position and no count") {
+        auto sv = fsv::filtered_string_view{"black pen"};
+
+        auto sub = fsv::substr(sv, 6);
+        CHECK(static_cast<std::string>(sub) == "pen");
+    }
+
+    SECTION("Substring with a filtering predicate") {
+        auto sv = fsv::filtered_string_view{"Hello 123 World", is_alpha};
+        REQUIRE(static_cast<std::string>(sv) == "HelloWorld");
+
+        auto sub = fsv::substr(sv, 5, 5);
+        CHECK(static_cast<std::string>(sub) == "World");
+    }
+
+    SECTION("Edge Cases: Zero-length substrings") {
+        auto sv = fsv::filtered_string_view{"notebook"};
+
+        // Zero-length substring by providing count = 0.
+        auto sub1 = fsv::substr(sv, 3, 0);
+        CHECK(sub1.empty());
+        CHECK(static_cast<std::string>(sub1) == "");
+
+        // Zero-length substring by starting at the end of the view.
+        auto sub2 = fsv::substr(sv, sv.size());
+        CHECK(sub2.empty());
+        CHECK(static_cast<std::string>(sub2) == "");
+    }
+
+    SECTION("Edge Cases: `count` extends beyond end of the view") {
+        auto sv = fsv::filtered_string_view{"short"};
+
+        auto sub = fsv::substr(sv, 2, 100);
+        CHECK(static_cast<std::string>(sub) == "ort");
+    }
+}
