@@ -759,7 +759,7 @@ TEST_CASE("Iterators") {
         CHECK(it == s.begin());
     }
 
-    SECTION("const_iterator (cbegin/cend) works on a const view") {
+    SECTION("const_iterator (cbegin/cend) on a const view") {
         const auto sv = fsv::filtered_string_view{"const test", no_vowels};
         // Expected: "cnst tst"
         auto result = std::string{};
@@ -778,5 +778,15 @@ TEST_CASE("Iterators") {
             result.push_back(*rit);
         }
         CHECK(result == "lm");
+    }
+
+    SECTION("const_reverse_iterator (crbegin/crend) on a const view") {
+        const auto sv = fsv::filtered_string_view{"puppy", [](const char& c) { return !(c == 'u' || c == 'y'); }};
+
+        auto result = std::string{};
+        for (auto crit = sv.crbegin(); crit != sv.crend(); ++crit) {
+            result.push_back(*crit);
+        }
+        CHECK(result == "ppp");
     }
 }
