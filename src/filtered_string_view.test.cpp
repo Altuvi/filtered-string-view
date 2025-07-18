@@ -595,4 +595,44 @@ TEST_CASE("Non-Member Utility Function: split") {
         auto expected = std::vector<std::string>{"Malcom", "Bligh", "Turnbull"};
         CHECK(views_to_strings(representative) == expected);
     }
+
+    SECTION("Delimiter at the beginning and end") {
+        auto sv = fsv::filtered_string_view{"xax"};
+        auto tok = fsv::filtered_string_view{"x"};
+        auto v = fsv::split(sv, tok);
+
+        // Splitting "xax" by "x" should result: "", "a", ""
+        auto expected = std::vector<std::string>{"", "a", ""};
+        CHECK(views_to_strings(v) == expected);
+    }
+
+    SECTION("Consecutive delimiters") {
+        auto sv = fsv::filtered_string_view{"xx"};
+        auto tok = fsv::filtered_string_view{"x"};
+        auto v = fsv::split(sv, tok);
+
+        // Splitting "xx" by "x" results in an empty string between them.
+        auto expected = std::vector<std::string>{"", "", ""};
+        CHECK(views_to_strings(v) == expected);
+    }
+
+    SECTION("Edge Cases: No delimiter found") {
+        auto sv = fsv::filtered_string_view{"fishing"};
+        auto tok = fsv::filtered_string_view{"robert"};
+        auto result = fsv::split(sv, tok);
+
+        // Should return a vector with a single element: a copy of the original view.
+        REQUIRE(result.size() == 1);
+        CHECK(static_cast<std::string>(result[0]) == "fishing");
+    }
+
+    SECTION("Edge Cases: Empty token") {
+        auto sv = fsv::filtered_string_view{"fishing"};
+        auto empty_tok = fsv::filtered_string_view{""};
+        auto result = fsv::split(sv, empty_tok);
+
+        // Should return a vector with a single element.
+        REQUIRE(result.size() == 1);
+        CHECK(static_cast<std::string>(result[0]) == "fishing");
+    }
 }
