@@ -699,3 +699,39 @@ TEST_CASE("Non-Member Utility Function: substr") {
         CHECK_THROWS_AS(fsv::substr(sv_with_filter, 6), std::out_of_range);
     }
 }
+
+TEST_CASE("Iterators") {
+    // Helper Function: no_vowels
+    auto no_vowels = [](const char& c) { return !(c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u'); };
+
+    SECTION("begin() and end() with a iterator-based for loop") {
+        auto sv = fsv::filtered_string_view{"samoyed", no_vowels};
+
+        auto result = std::string{};
+        for (auto it = sv.begin(); it != sv.end(); ++it) {
+            result.push_back(*it);
+        }
+        CHECK(result == "smyd");
+    }
+
+    SECTION("begin() points to the first valid character") {
+        auto sv = fsv::filtered_string_view{"education", no_vowels};
+
+        auto it = sv.begin();
+        REQUIRE(it != sv.end());
+        CHECK(*it == 'd');
+    }
+
+    SECTION("Manual iteration with operator++") {
+        auto sv = fsv::filtered_string_view{"testing 123", is_vowel};
+
+        // Expected: "ei"
+        auto it = sv.begin();
+
+        CHECK(*it == 'e');
+        ++it;
+        CHECK(*it == 'i');
+        ++it;
+        CHECK(it == sv.end()); // should equal end() after last char
+    }
+}
