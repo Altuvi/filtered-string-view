@@ -734,4 +734,49 @@ TEST_CASE("Iterators") {
         ++it;
         CHECK(it == sv.end()); // should equal end() after last char
     }
+
+    SECTION("Iteration with operator--") {
+        const auto str = std::string("tosa");
+        const auto s = fsv::filtered_string_view{str};
+
+        auto it = s.cend();
+
+        REQUIRE(s.size() == 4);
+        CHECK(*std::prev(it, 1) == 'a');
+        CHECK(*std::prev(it, 2) == 's');
+        CHECK(*std::prev(it, 3) == 'o');
+        CHECK(*std::prev(it, 4) == 't');
+
+        // Manual decrement
+        --it;
+        CHECK(*it == 'a');
+        --it;
+        CHECK(*it == 's');
+        --it;
+        CHECK(*it == 'o');
+        --it;
+        CHECK(*it == 't');
+        CHECK(it == s.begin());
+    }
+
+    SECTION("const_iterator (cbegin/cend) works on a const view") {
+        const auto sv = fsv::filtered_string_view{"const test", no_vowels};
+        // Expected: "cnst tst"
+        auto result = std::string{};
+
+        for (auto it = sv.cbegin(); it != sv.cend(); ++it) {
+            result.push_back(*it);
+        }
+        CHECK(result == "cnst tst");
+    }
+
+    SECTION("reverse_iterator (rbegin/rend) works correctly") {
+        auto sv = fsv::filtered_string_view{"milo", [](const char& c) { return !(c == 'i' || c == 'o'); }};
+
+        auto result = std::string{};
+        for (auto rit = sv.rbegin(); rit != sv.rend(); ++rit) {
+            result.push_back(*rit);
+        }
+        CHECK(result == "lm");
+    }
 }
