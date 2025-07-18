@@ -512,3 +512,45 @@ TEST_CASE("filtered_string_view::operator<<") {
         CHECK(ss.str() == "Data: abc, 123.");
     }
 }
+
+TEST_CASE("Non-Member Utility Function: compose") {
+    SECTION("compose combines multiple filters with logical AND") {
+        auto best_languages = fsv::filtered_string_view{"c / c++"};
+        auto filters = std::vector<fsv::filter>{[](const char& c) { return c == 'c' || c == '+' || c == '/'; },
+                                                [](const char& c) { return c > ' '; },
+                                                [](const char& c) {
+                                                    (void)c;
+                                                    return true;
+                                                }};
+
+        auto sv = fsv::compose(best_languages, filters);
+
+        CHECK(static_cast<std::string>(sv) == "c/c++");
+
+        // Underlying data should still be the original.
+        CHECK(sv.data() == best_languages.data());
+    }
+
+    SECTION("compose with an empty vector of filters") {
+        auto sv = fsv::filtered_string_view{"hello"};
+        auto empty_filters = std::vector<fsv::filter>{};
+
+        auto composed_sv = fsv::compose(sv, empty_filters);
+
+        // With no filters, composed predicate should behave like a "true" predicate.
+        CHECK(static_cast<std::string>(composed_sv) == "hello");
+    }
+
+    SECTION("compose ignores the original view's predicate") {
+        // Original view filters out everything.
+        auto original_sv = fsv::filtered_string_view{"1a2b3c", [](char) { return false; }};
+        REQUIRE(original_sv.empty());
+
+        auto filters = std::vector<fsv::filter>{is_digit};
+
+        // New view should use the new filters on the original underlying data, ignoring the original view's predicate.
+        auto composed_sv = fsv::compose(original_sv, filters);
+
+        CHECK(static_cast<std::string>(composed_sv) == "123");
+    }
+}
