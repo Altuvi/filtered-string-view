@@ -554,3 +554,45 @@ TEST_CASE("Non-Member Utility Function: compose") {
         CHECK(static_cast<std::string>(composed_sv) == "123");
     }
 }
+
+TEST_CASE("Non-Member Utility Function: split") {
+    // Helper function: Convert vector of views to vector of strings
+    auto views_to_strings = [](const std::vector<fsv::filtered_string_view>& views) {
+        auto strings = std::vector<std::string>{};
+        for (const auto& v : views) {
+            strings.push_back(static_cast<std::string>(v));
+        }
+        return strings;
+    };
+
+    SECTION("Split in the middle") {
+        auto sv = fsv::filtered_string_view{"a-b-c"};
+        auto tok = fsv::filtered_string_view{"-"};
+        auto result = fsv::split(sv, tok);
+
+        auto expected = std::vector<std::string>{"a", "b", "c"};
+        CHECK(views_to_strings(result) == expected);
+    }
+
+    SECTION("Split with a multi-character delimiter") {
+        auto sv = fsv::filtered_string_view{"one<>two<>three"};
+        auto tok = fsv::filtered_string_view{"<>"};
+        auto result = fsv::split(sv, tok);
+
+        auto expected = std::vector<std::string>{"one", "two", "three"};
+        CHECK(views_to_strings(result) == expected);
+    }
+
+    SECTION("Split on filtered views") {
+        auto wentworth = fsv::filtered_string_view{"Malcom? Bligh? Turnbull", [](const char& c) { return c != '?'; }};
+        auto token = fsv::filtered_string_view{" 2015", [](const char& c) { return c == ' '; }};
+
+        REQUIRE(static_cast<std::string>(wentworth) == "Malcom Bligh Turnbull");
+        REQUIRE(static_cast<std::string>(token) == " ");
+
+        auto representative = fsv::split(wentworth, token);
+
+        auto expected = std::vector<std::string>{"Malcom", "Bligh", "Turnbull"};
+        CHECK(views_to_strings(representative) == expected);
+    }
+}
